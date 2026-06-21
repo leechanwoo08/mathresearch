@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>수학과제탐구 벡터 의미 검색 실험</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero-lab" aria-label="벡터 의미 검색 실험실">
+        <div class="visual-stage">
+          <canvas id="visualCanvas" aria-label="벡터 공간과 상관관계 시각화"></canvas>
+          <div class="hud" aria-live="polite">
+            <span id="cosReadout">cos theta = 0.000</span>
+            <span id="distanceReadout">L2 distance = 0.000</span>
+            <span id="corrReadout">r = 0.000</span>
+          </div>
+        </div>
+
+        <aside class="controls" aria-label="실험 변수">
+          <header>
+            <p class="eyebrow">Semantic Vector Search Lab</p>
+            <h1>단어 의미를 벡터 방향으로 비교하기</h1>
+          </header>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="queryWord">검색어</label>
+            </div>
+            <select id="queryWord"></select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="compareWord">비교 단어</label>
+            </div>
+            <select id="compareWord"></select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="scaleVector">비교 단어 벡터 크기</label>
+              <output id="scaleValue" for="scaleVector">1.00x</output>
+            </div>
+            <input id="scaleVector" type="range" min="0.40" max="3.00" step="0.05" value="1.00" />
+            <div class="scale-row">
+              <span>짧은 벡터</span>
+              <span>방향 보존</span>
+              <span>긴 벡터</span>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="resetButton" type="button">초기화</button>
+            <button id="demoButton" type="button" class="secondary">핵심 예시</button>
+          </div>
+
+          <dl class="metric-list">
+            <div>
+              <dt>코사인 유사도</dt>
+              <dd id="cosMetric">0.000</dd>
+            </div>
+            <div>
+              <dt>유클리드 거리</dt>
+              <dd id="distanceMetric">0.000</dd>
+            </div>
+            <div>
+              <dt>글자 일치 점수</dt>
+              <dd id="keywordMetric">0.000</dd>
+            </div>
+            <div>
+              <dt>인간 점수와의 상관계수</dt>
+              <dd id="corrMetric">0.000</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="results-grid" aria-label="검색 결과 비교">
+        <article>
+          <h2>의미 검색 vs 글자 일치 검색</h2>
+          <div class="search-tables">
+            <div>
+              <h3>코사인 유사도 Top 5</h3>
+              <ol id="semanticResults" class="rank-list"></ol>
+            </div>
+            <div>
+              <h3>글자 일치 Top 5</h3>
+              <ol id="keywordResults" class="rank-list"></ol>
+            </div>
+          </div>
+        </article>
+
+        <article>
+          <h2>단어쌍 데이터셋</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>단어쌍</th>
+                  <th>관계</th>
+                  <th>인간 점수</th>
+                  <th>cos theta</th>
+                </tr>
+              </thead>
+              <tbody id="pairTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="report-grid" aria-label="보고서 구조">
+        <article>
+          <h2>탐구 흐름</h2>
+          <ol class="flow-list">
+            <li>단어의 의미를 여러 의미 축의 좌표로 바꾸어 벡터화한다.</li>
+            <li>두 단어 벡터의 내적과 크기를 이용해 cos theta = a dot b / (|a||b|)를 계산한다.</li>
+            <li>벡터 크기만 달라질 때 거리와 코사인 유사도가 어떻게 다르게 반응하는지 비교한다.</li>
+            <li>인간이 매긴 유사도 점수와 코사인 유사도 사이의 피어슨 상관계수 r을 구한다.</li>
+            <li>키워드 일치 검색과 의미 벡터 검색의 결과를 비교해 가설을 검증한다.</li>
+          </ol>
+        </article>
+
+        <article>
+          <h2>수학 개념 매핑</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>개념</th>
+                <th>프로그램 변수</th>
+                <th>의미</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>내적</td>
+                <td>dot(a, b)</td>
+                <td>두 의미 벡터가 같은 방향을 향하는 정도를 계산한다.</td>
+              </tr>
+              <tr>
+                <td>코사인 유사도</td>
+                <td>cosineSimilarity</td>
+                <td>벡터의 크기보다 방향, 즉 의미의 가까움을 비교한다.</td>
+              </tr>
+              <tr>
+                <td>유클리드 거리</td>
+                <td>l2Distance</td>
+                <td>좌표 차이의 크기를 보지만 벡터 길이 변화에 민감하다.</td>
+              </tr>
+              <tr>
+                <td>상관계수</td>
+                <td>pearsonR</td>
+                <td>인간 점수와 계산값이 함께 증가하는지 통계적으로 확인한다.</td>
+              </tr>
+              <tr>
+                <td>검색 알고리즘</td>
+                <td>rankByCosine</td>
+                <td>질문과 가장 방향이 비슷한 단어를 높은 순위로 반환한다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
